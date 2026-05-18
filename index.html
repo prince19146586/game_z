@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameVault 🎮</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap');
+
+    :root {
+      --bg: #0a0a0f;
+      --card-bg: #13131a;
+      --accent: #00f5d4;
+      --accent-glow: rgba(0, 245, 212, 0.3);
+      --secondary: #9b5de5;
+      --warning: #f15bb5;
+      --text: #e0e0e0;
+      --text-dim: #6b6b7b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .dashboard {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 20px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      letter-spacing: -2px;
+    }
+
+    .subtitle {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+      position: relative;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 15px 30px -15px var(--accent-glow);
+    }
+
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Game View */
+    .game-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      flex-direction: column;
+    }
+
+    .game-view.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .game-header {
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111116;
+      border-bottom: 1px solid #222;
+    }
+
+    .back-btn {
+      background: var(--card-bg);
+      border: none;
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .score-board {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    canvas {
+      flex: 1;
+      display: block;
+    }
+
+    .controls-hint {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DASHBOARD -->
+  <div class="dashboard" id="dashboard">
+    <header>
+      <h1>GameVault</h1>
+      <p class="subtitle">Pick a game • Click to Play</p>
+    </header>
+    
+    <div class="games-grid">
+      <div class="game-card" onclick="launchGame('pong')">
+        <div class="card-icon">🏓</div>
+        <div class="card-title">Neon Pong</div>
+        <div class="card-desc">Classic arcade paddle. Move mouse to control.</div>
+      </div>
+
+      <div class="game-card" onclick="launchGame('snake')">
+        <div class="card-icon">🐍</div>
+        <div class="card-title">Cyber Snake</div>
+        <div class="card-desc">Eat dots, grow longer. Don't hit the walls!</div>
+      </div>
+
+      <div class="game-card" onclick="launchGame('breaker')">
+        <div class="card-icon">🧱</div>
+        <div class="card-title">Block Breaker</div>
+        <div class="card-desc">Bounce the ball, break all bricks.</div>
+      </div>
+
+      <div class="game-card" onclick="launchGame('memory')">
+        <div class="card-icon">🧠</div>
+        <div class="card-title">Memory Flux</div>
+        <div class="card-desc">Find matching pairs. Flip all cards!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME VIEW -->
+  <div class="game-view" id="gameView">
+    <div class="game-header">
+      <button class="back-btn" onclick="exitGame()">← Back</button>
+      <div class="score-board">SCORE: <span id="scoreVal">0</span></div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="controls-hint" id="hint"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const gameView = document.getElementById('gameView');
+    const scoreVal = document.getElementById('scoreVal');
+    const hint = document.getElementById('hint');
+    let currentGame = null;
+    let animId = null;
+
+    const C = { main: '#00f5d4', alt: '#9b5de5', warn: '#f15bb5', bg: '#0a0a0f', w: '#fff' };
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight - 60;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function launchGame(name) {
+      currentGame = name;
+      gameView.classList.add('active');
+      resize();
+      if (name === 'pong') initPong();
+      if (name === 'snake') initSnake();
+      if (name === 'breaker') initBreaker();
+      if (name === 'memory') initMemory();
+    }
+
+    function exitGame() {
+      gameView.classList.remove('active');
+      cancelAnimationFrame(animId);
+      currentGame = null;
+      scoreVal.innerText = '0';
+    }
+
+    // ============================================
+    // PONG
+    // ============================================
+    let p = {};
+    function initPong() {
+      p = { 
+        px: canvas.width/2, py: canvas.height - 50,
+        pw: 120, ph: 14,
+        bx: canvas.width/2, by: canvas.height/2,
+        bdx: 5, bdy: -5, bs: 8,
+        sc: 0 
+      };
+      hint.innerText = "Move mouse to control paddle";
+      loopPong();
+    }
+
+    function loopPong() {
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Player
+      ctx.fillStyle = C.main;
+      ctx.beginPath(); ctx.roundRect(p.px - p.pw/2, p.py, p.pw, p.ph, 7); ctx.fill();
+
+      // Ball
+      ctx.beginPath(); ctx.arc(p.bx, p.by, 8, 0, Math.PI*2);
+      ctx.fillStyle = C.w; ctx.fill();
+      ctx.shadowColor = C.main; ctx.shadowBlur = 15; ctx.fill(); ctx.shadowBlur = 0;
+
+      p.bx += p.bdx; p.by += p.bdy;
+
+      // Wall bounce
+      if (p.bx < 8 || p.bx > canvas.width - 8) p.bdx *= -1;
+      if (p.by < 8) p.bdy = Math.abs(p.bdy);
+
+      // Paddle hit
+      if (p.by > p.py - 10 && p.by < p.py + p.ph && p.bx > p.px - p.pw/2 && p.bx < p.px + p.pw/2) {
+        p.bdy = -Math.abs(p.bdy);
+        p.sc++; scoreVal.innerText = p.sc;
+        p.bdx += (p.bx - p.px) * 0.1; // Add spin
+      }
+
+      // Miss
+      if (p.by > canvas.height) {
+        p.bx = canvas.width/2; p.by = canvas.height/2;
+        p.sc = 0; scoreVal.innerText = 0;
+      }
+
+      animId = requestAnimationFrame(loopPong);
+    }
+
+    canvas.addEventListener('mousemove', e => { if(currentGame==='pong') p.px = e.clientX; });
+    canvas.addEventListener('touchmove', e => { if(currentGame==='pong'){e.preventDefault(); p.px=e.touches[0].clientX;} });
+
+    // ============================================
+    // SNAKE
+    // ============================================
+    let s = {};
+    function initSnake() {
+      const g = 20;
+      s = { g: g, body:[{x:10,y:10},{x:9,y:10},{x:8,y:10}], dx:1, dy:0, food:{x:15,y:10}, sc:0, sp:140 };
+      hint.innerText = "Arrows or WASD to move";
+      loopSnake(0);
+    }
+
+    function loopSnake(time) {
+      if (time - (s.last||0) < s.sp) { animId = requestAnimationFrame(loopSnake); return; }
+      s.last = time;
+      
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // Move
+      let h = {...s.body[0]};
+      h.x += s.dx; h.y += s.dy;
+      
+      // Wrap
+      let cols = Math.floor(canvas.width/s.g);
+      let rows = Math.floor(canvas.height/s.g);
+      if (h.x < 0) h.x = cols-1;
+      if (h.x >= cols) h.x = 0;
+      if (h.y < 0) h.y = rows-1;
+      if (h.y >= rows) h.y = 0;
+
+      // Hit self?
+      if (s.body.some(b => b.x===h.x && b.y===h.y)) {
+        s.body = [{x:10,y:10},{x:9,y:10},{x:8,y:10}]; s.sc = 0;
+        scoreVal.innerText = 0;
+      }
+
+      s.body.unshift(h);
+
+      // Eat
+      if (h.x === s.food.x && h.y === s.food.y) {
+        s.food.x = Math.floor(Math.random()*cols);
+        s.food.y = Math.floor(Math.random()*rows);
+        s.sc += 10; scoreVal.innerText = s.sc;
+        s.sp = Math.max(50, s.sp - 3);
+      } else {
+        s.body.pop();
+      }
+
+      // Draw Food
+      ctx.fillStyle = C.warn;
+      ctx.shadowBlur = 10; ctx.shadowColor = C.warn;
+      ctx.beginPath(); ctx.arc(s.food.x*s.g+10, s.food.y*s.g+10, 8, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Draw Snake
+      s.body.forEach((b,i) => {
+        ctx.fillStyle = i===0 ? C.w : C.main;
+        ctx.beginPath(); ctx.roundRect(b.x*s.g+1, b.y*s.g+1, s.g-2, s.g-2, 4); ctx.fill();
+      });
+
+      animId = requestAnimationFrame(loopSnake);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (currentGame !== 'snake') return;
+      if ((e.key==='ArrowUp'||e.key==='w') && s.dy!==1){s.dx=0;s.dy=-1}
+      if ((e.key==='ArrowDown'||e.key==='s') && s.dy!==-1){s.dx=0;s.dy=1}
+      if ((e.key==='ArrowLeft'||e.key==='a') && s.dx!==1){s.dx=-1;s.dy=0}
+      if ((e.key==='ArrowRight'||e.key==='d') && s.dx!==-1){s.dx=1;s.dy=0}
+    });
+
+    // ============================================
+    // BREAKER
+    // ============================================
+    let b = {};
+    function initBreaker() {
+      b = {
+        px: canvas.width/2, pw: 100, ph: 14,
+        bx: canvas.width/2, by: canvas.height-60, bdx: 4, bdy: -4,
+        bricks: []
+      };
+      // Make bricks
+      let cols = 8, rows = 5, w = canvas.width/cols - 10, h = 20;
+      for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) {
+        b.bricks.push({x:c*(w+10)+5, y:r*(h+10)+80, w:w, h:h, c:1});
+      }
+      hint.innerText = "Move mouse to control paddle";
+      loopBreaker();
+    }
+
+    function loopBreaker() {
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // Paddle
+      ctx.fillStyle = C.main;
+      ctx.beginPath(); ctx.roundRect(b.px - b.pw/2, canvas.height - 30, b.pw, b.ph, 6); ctx.fill();
+
+      // Ball
+      ctx.beginPath(); ctx.arc(b.bx, b.by, 8, 0, Math.PI*2);
+      ctx.fillStyle = C.w; ctx.fill();
+
+      b.bx += b.bdx; b.by += b.bdy;
+
+      // Walls
+      if (b.bx < 8 || b.bx > canvas.width - 8) b.bdx *= -1;
+      if (b.by < 8) b.bdy = Math.abs(b.bdy);
+      if (b.by > canvas.height) { // Reset
+        b.bx = canvas.width/2; b.by = canvas.height-60;
+        b.bricks.forEach(br => br.c = 1);
+      }
+
+      // Paddle hit
+      if (b.by > canvas.height - 40 && b.by < canvas.height - 20 && b.bx > b.px - b.pw/2 && b.bx < b.px + b.pw/2) {
+        b.bdy = -Math.abs(b.bdy);
+        b.bdx += (b.bx - b.px) * 0.1;
+      }
+
+      // Bricks
+      b.bricks.forEach(br => {
+        if(br.c && b.bx>br.x && b.bx<br.x+br.w && b.by>br.y && b.by<br.y+br.h) {
+          br.c = 0; b.bdy *= -1;
+        }
+        if(br.c) {
+          ctx.fillStyle = C.
